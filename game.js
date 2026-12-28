@@ -214,7 +214,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 
 let last = performance.now();
 function tick(now) {
-  requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000); if (now - last < 400 && !document.hidden) W.pace((now - last) / 1000); last = now; if (G && G.paused) return; music(dt);
+  requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000); if (now - last < 400 && !document.hidden) W.pace((now - last) / 1000); last = now; /* כל חלון פתוח (תיבה, הפסקה, הסבר) מקפיא את הקרב */ if (G && (G.paused || !modal.hidden)) return; music(dt);
   if (scr === 'home' || scr === 'dances' || scr === 'battle') W.update(dt);
   if (G) G.jobs.slice().forEach(j => { if ((j.t -= dt) <= 0) { G && G.jobs.splice(G.jobs.indexOf(j), 1); j.f(); } });
   if (G && G.phase === 'action') { if (W.enemies.length || !G.ammo) G.time -= dt; const t = $('#tm'); if (t) t.style.width = Math.max(0, G.time / G.max * 100) + '%'; wallBtn(); if (G.time <= 0) afterAction(); }
