@@ -1,0 +1,18 @@
+{
+  "name": "MathHero",
+  "short_name": "MathHero",
+  "description": "משחק קרבות מתמטיקה לכיתה ו׳: שברים, אחוזים, המרות והנחות.",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#1f8fff",
+  "theme_color": "#14205c",
+  "categories": ["games", "education"],
+  "icons": [
+    { "src": "icons/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
