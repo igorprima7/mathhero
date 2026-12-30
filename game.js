@@ -5,12 +5,12 @@ const ICON = { get: I('M10.500 3h3v8h4L12 17l-5.500-6h4zM4 18.500h16V21H4z'), co
 
 /* ---- שמירה ---- */
 const KEY = 'shever-royale-1', today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
-const fresh = () => ({ xp: 0, coins: 100, skins: ['rookie'], skin: 'rookie', dances: ['bounce'], dance: 'bounce', loc: 6, sound: true, seen: false, wins: 0, games: 0, topics: TOPICS.map(() => ({ lvl: 1, up: 0, down: 0, ok: 0, n: 0 })), day: '', quests: [] });
+const fresh = () => ({ xp: 0, coins: 100, skins: ['rookie'], skin: 'rookie', dances: ['bounce'], dance: 'bounce', loc: 6, sound: true, seen: false, wins: 0, games: 0, big: 0, topics: TOPICS.map(() => ({ lvl: 1, up: 0, down: 0, ok: 0, n: 0 })), day: '', quests: [] });
 let S = fresh(); try { S = clean(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 /* שמירה פגומה או ישנה לא תמנע מהמשחק להיפתח */
 function clean(o) {
   const f = fresh(), n = (v, d, a = 0, b = 1e9) => Number.isFinite(v) ? Math.min(b, Math.max(a, Math.floor(v))) : d, own = (v, all, d) => { const r = Array.isArray(v) ? v.filter(x => all.some(q => q.id === x)) : []; return r.includes(d) ? r : [d, ...r]; }; if (!o || typeof o !== 'object') return f;
-  f.xp = n(o.xp, 0); f.coins = n(o.coins, 100); f.wins = n(o.wins, 0); f.games = n(o.games, 0); f.loc = n(o.loc, 6, 0, 6); f.sound = o.sound !== false; f.seen = !!o.seen;
+  f.xp = n(o.xp, 0); f.coins = n(o.coins, 100); f.wins = n(o.wins, 0); f.games = n(o.games, 0); f.big = n(o.big, 0, 0, 99); f.loc = n(o.loc, 6, 0, 6); f.sound = o.sound !== false; f.seen = !!o.seen;
   f.skins = own(o.skins, W.SKINS, 'rookie'); f.skin = f.skins.includes(o.skin) ? o.skin : 'rookie'; f.dances = own(o.dances, W.DANCES, 'bounce'); f.dance = f.dances.includes(o.dance) ? o.dance : 'bounce';
   f.topics = f.topics.map((t, i) => { const q = (Array.isArray(o.topics) && o.topics[i]) || {}; return { lvl: n(q.lvl, 1, 1, 3), up: n(q.up, 0), down: n(q.down, 0), ok: n(q.ok, 0), n: n(q.n, 0) }; });
   if (Array.isArray(o.quests) && o.quests.length === 3 && o.quests.every(q => q && /^(win|crit|kill|combo|ok|t[0-5])$/.test(q.id) && Number.isFinite(q.v))) { f.day = String(o.day); f.quests = o.quests.map(q => ({ id: q.id, v: q.v, got: !!q.got })); }
@@ -38,7 +38,7 @@ const buzz = n => { try { navigator.vibrate && S.sound && navigator.vibrate(n); 
 let sayT; function say(t, ms = 2200) { const e = $('#say'); e.textContent = t; e.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove('on'), ms); }
 function pop(t, x, y, c = '') { const b = document.createElement('b'); b.className = c; b.textContent = t; b.style.left = x + 'px'; b.style.top = y + 'px'; fx.append(b); setTimeout(() => b.remove(), 850); }
 function openModal(h) { modal.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="${(/<h2>(.*?)<\/h2>/.exec(h) || [])[1] || ''}"><div class="fit">${h}</div></div>`; modal.hidden = false; ui.inert = hud.inert = true; fit(); const b = modal.querySelector('button'); b && b.focus({ preventScroll: true }); }
-const closeModal = () => { modal.hidden = true; modal.innerHTML = ''; ui.inert = hud.inert = false; };
+const closeModal = () => { modal.hidden = true; modal.innerHTML = ''; modal.className = ''; ui.inert = hud.inert = false; };
 
 /* ---- פריסה ---- */
 let scr = 'home', G = null, ask = null;
@@ -140,7 +140,7 @@ function check() {
   }
   if (r.nudge) { G.nudge = r.nudge; paint(); SFX.key(); return; }
   if (!G.tries) { T.n++; T.ok++; T.down = 0; G.n++; if (++T.up >= 4 && T.lvl < 3) { T.lvl++; T.up = 0; setTimeout(() => say(`עליתם לרמה ${T.lvl} ב${TOPICS[q.t].name}!`), 900); } }
-  G.combo++; G.best = Math.max(G.best, G.combo); G.ok++; G.right++; prog('ok'); prog('t' + q.t); prog('combo', G.combo);
+  G.combo++; G.best = Math.max(G.best, G.combo); G.ok++; G.right++; S.big++; prog('ok'); prog('t' + q.t); prog('combo', G.combo);
   const first = !G.tries, ammo = (first ? q.pow - (G.hint ? 1 : 0) : Math.round(q.pow * .6)) + Math.min(3, G.combo - 1); G.xp += first ? 20 : 12; G.coins += first ? 12 : 7; if (G.ok % 2 === 0) G.walls = Math.min(3, G.walls + 1);
   /* כל שלוש תשובות ברצף טוענות מכת־על */
   const charged = !G.sup && G.combo % 3 === 0; if (charged) G.sup = true;
@@ -169,11 +169,26 @@ $('#tap').addEventListener('pointerdown', e => {
 let dragX = null; addEventListener('pointermove', e => { if (dragX !== null) { W.spinBy((e.clientX - dragX) * .012); dragX = e.clientX; } }); addEventListener('pointerup', () => dragX = null); addEventListener('pointercancel', () => dragX = null);
 W.on.hit = (n, head, p) => { pop(head ? 'בול! ' + n : n, p.x, p.y, head ? 'crit' : ''); if (head) { SFX.crit(); G.crit++; prog('crit'); } else SFX.hit(); };
 W.on.kill = (e, p) => { G.left--; G.kills++; G.coins += e.boss || e.gold ? 40 : 4; G.xp += e.boss ? 40 : 4; prog('kill'); SFX.kill(); buzz(40); pop(e.gold ? '40 מטבעות!' : 'הופל!', p.x, p.y - 34, 'elim'); W.storm((BOTS + 1 - G.left) / (BOTS + 1)); hudDraw(); if (!G.left) { const g = G; g.phase = 'won'; W.clearBalls(); later(.9, () => end(true)); } else later(.35, () => G.phase === 'action' && fill()); };
-function afterAction() { G.phase = 'mid'; W.clearBalls(); save(); if (G.right >= 3 && G.left > 1) { G.right = 0; chest(); } else nextQ(); }
+function afterAction() { G.phase = 'mid'; W.clearBalls(); save(); if (S.big >= BIG || (G.right >= 3 && G.left > 1)) { G.right = 0; chest(); } else nextQ(); }
+/* תיבה רגילה: כל 3 תשובות נכונות, בוחרים בונוס קטן. תיבת זהב: כל 10 תשובות נכונות, גם בין קרבות, ומקבלים הכול */
+const BIG = 10, PIC = { shield: I('M12 2l8 3v6c0 5-3.500 9-8 11-4.500-2-8-6-8-11V5z'), wall: I('M2 4h9v4H2zm11 0h9v4h-9zM2 10h5v4H2zm7 0h13v4H9zM2 16h9v4H2zm11 0h9v4h-9z'), gun: I('M2 8h17V6h3v7h-9l-2 3H8l-2 5H2l2-8H2z'), bolt: I('M13 2L4 14h6l-1 8 10-13h-7z') };
 function chest() {
-  G.phase = 'chest'; const g = GUNS[G.gun + 1];
-  openModal(`<h2>תיבת אוצר!</h2><p>על כל שלוש תשובות נכונות בוחרים פריט אחד:</p><div class="loot">${btn('loot', I('M12 2l8 3v6c0 5-3.500 9-8 11-4.500-2-8-6-8-11V5z') + '<b>מגן</b>עוד 50 מגן', '', 'data-i="0"')}${btn('loot', I('M2 4h9v4H2zm11 0h9v4h-9zM2 10h5v4H2zm7 0h13v4H9zM2 16h9v4H2zm11 0h9v4h-9z') + '<b>קירות</b>מחסן מלא: 3', '', 'data-i="1"')}${g ? btn('loot', I('M2 8h17V6h3v7h-9l-2 3H8l-2 5H2l2-8H2z') + `<b>שדרוג</b>${g.name}${g.splash ? ', פוגע בכולם' : ', נזק ' + g.dmg}`, '', 'data-i="2"') : btn('loot', ICON.coin + '<b>מטבעות</b>עוד 60', '', 'data-i="3"')}</div>`); SFX.win();
+  G.phase = 'chest'; G.lootAt = Infinity; document.body.className = ''; ui.innerHTML = ''; layout(); const g = GUNS[G.gun + 1], gold = S.big >= BIG, left = BIG - S.big;
+  const it = (pic, name, txt) => `<div class="it">${pic}<b>${name}</b>${txt}</div>`;
+  openModal(gold
+    ? `<h2>תיבת הזהב!</h2><p>${BIG} תשובות נכונות! הכול שלכם:</p><div class="loot all">${it(ICON.coin, 'מטבעות', g ? '100' : '160')}${it(PIC.shield, 'מגן', 'מלא: 100')}${it(PIC.wall, 'קירות', 'מחסן מלא: 3')}${it(PIC.bolt, 'מכת־על', 'מוכנה לקרב')}${g ? it(PIC.gun, 'שדרוג', g.name) : ''}</div>${btn('takeAll', 'לוקחים הכול!', 'go')}`
+    : `<h2>תיבת אוצר!</h2><p>קיבלתם 10 מטבעות. בחרו עוד בונוס אחד:</p><div class="loot">${btn('loot', PIC.shield + '<b>מגן</b>עוד 50 מגן', '', 'data-i="0"')}${btn('loot', PIC.wall + '<b>קירות</b>מחסן מלא: 3', '', 'data-i="1"')}${g ? btn('loot', PIC.gun + `<b>שדרוג</b>${g.name}${g.splash ? ', פוגע בכולם' : ', נזק ' + g.dmg}`, '', 'data-i="2"') : btn('loot', ICON.coin + '<b>מטבעות</b>עוד 60', '', 'data-i="3"')}</div><div class="next"><span>${left === 1 ? 'עוד תשובה נכונה אחת' : `עוד ${left} תשובות נכונות`} לתיבת הזהב</span><div class="bar"><i style="width:${S.big / BIG * 100}%"></i></div></div>`);
+  modal.className = 'prize' + (gold ? ' gold' : ''); fit(); if (!gold) G.coins += 10;
+  W.chest(gold, () => {
+    const c = W.chestPos(); modal.querySelectorAll('.loot>*').forEach((e, i) => { const r = e.getBoundingClientRect(); e.style.setProperty('--dx', c.x - r.left - r.width / 2 + 'px'); e.style.setProperty('--dy', c.y - r.top - r.height / 2 + 'px'); e.style.animationDelay = i * .14 + 's'; });
+    modal.classList.add('out'); G.lootAt = performance.now() + 700; SFX.win(); buzz(gold ? [60, 40, 60, 40, 220] : [40, 40, 100]); const f = document.createElement('div'); f.id = 'flash'; fx.append(f); setTimeout(() => f.remove(), 450); const b = modal.querySelector('button'); b && b.focus({ preventScroll: true });
+  });
 }
+W.on.chest = e => { if (e === 'land') { SFX.build(); buzz(60); } };
+/* מתעלמים מנגיעות של הירי שנמשכות בזמן שהתיבה נפתחת */
+const lootReady = () => G && G.phase === 'chest' && performance.now() >= G.lootAt;
+const arm = () => { G.gun++; W.weaponColor && W.weaponColor(GUNS[G.gun].color); };
+function chestDone() { W.chestEnd(); hudDraw(); closeModal(); nextQ(); }
 function end(win) {
   if (G.phase === 'end') return; G.phase = 'end'; document.body.className = 'over'; closeModal(); hud.hidden = true; const place = win ? 1 : G.left + 1; if (win) { G.xp += 100; G.coins += 80; S.wins++; prog('win'); SFX.win(); buzz([60, 40, 60, 40, 200]); } else SFX.bad();
   const l0 = level().l; S.xp += G.xp; S.coins += G.coins; const l1 = level().l; if (l1 > l0) { S.coins += 100; } save(); W.reset(); W.storm(0); W.setMode('win'); W.dance(win ? S.dance : 0);
@@ -194,7 +209,8 @@ const A = {
   f: d => { if (G.phase === 'quiz') { G.act = d.id; paint(); } }, k: d => key(d.k), hint: () => { G.hint = true; paint(); },
   sup: () => { if (!G.sup || G.phase !== 'action' || !W.enemies.length) return; G.sup = false; ui.querySelector('.sup').remove(); SFX.win(); buzz([80, 40, 200]); pop('מכת־על!', innerWidth / 2, innerHeight * .32, 'crit'); const f = document.createElement('div'); f.id = 'flash'; fx.append(f); setTimeout(() => f.remove(), 450); W.superHit(6); if (G.phase === 'action') G.time = Math.max(G.time, 2); },
   wall: () => { if (G.walls && !W.wallHp) { G.walls--; W.buildWall(); SFX.build(); wallBtn(); } },
-  loot: d => { const i = +d.i; if (i === 0) G.sh = Math.min(100, G.sh + 50); if (i === 1) G.walls = 3; if (i === 2) { G.gun++; W.weaponColor && W.weaponColor(GUNS[G.gun].color); } if (i === 3) G.coins += 60; hudDraw(); closeModal(); nextQ(); },
+  loot: d => { if (!lootReady()) return; const i = +d.i; if (i === 0) G.sh = Math.min(100, G.sh + 50); if (i === 1) G.walls = 3; if (i === 2) arm(); if (i === 3) G.coins += 60; chestDone(); },
+  takeAll: () => { if (!lootReady()) return; S.big -= BIG; G.sh = 100; G.walls = 3; G.sup = true; G.coins += 100; if (GUNS[G.gun + 1]) arm(); else G.coins += 60; save(); chestDone(); },
   dance: d => { const x = W.DANCES.find(q => q.id === d.id); if (S.dances.includes(x.id)) { S.dance = x.id; save(); return dances(); } if (peek !== x.id) return dances(x.id); if (S.coins < x.price) return say(`חסרים עוד ${x.price - S.coins} מטבעות`); S.coins -= x.price; S.dances.push(x.id); S.dance = x.id; save(); SFX.win(); say(`ריקוד חדש: ${x.name}!`); dances(); },
   close: closeModal, install: () => { if (ask) { ask.prompt(); ask = null; ui.querySelector('.ins').hidden = true; } }
 };
@@ -214,7 +230,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 
 let last = performance.now();
 function tick(now) {
-  requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000); if (now - last < 400 && !document.hidden) W.pace((now - last) / 1000); last = now; /* כל חלון פתוח (תיבה, הפסקה, הסבר) מקפיא את הקרב */ if (G && (G.paused || !modal.hidden)) return; music(dt);
+  requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000); if (now - last < 400 && !document.hidden) W.pace((now - last) / 1000); last = now; /* כל חלון פתוח (תיבה, הפסקה, הסבר) מקפיא את הקרב */ if (G && G.phase === 'chest') W.chestStep(dt); if (G && (G.paused || !modal.hidden)) return; music(dt);
   if (scr === 'home' || scr === 'dances' || scr === 'battle') W.update(dt);
   if (G) G.jobs.slice().forEach(j => { if ((j.t -= dt) <= 0) { G && G.jobs.splice(G.jobs.indexOf(j), 1); j.f(); } });
   if (G && G.phase === 'action') { if (W.enemies.length || !G.ammo) G.time -= dt; const t = $('#tm'); if (t) t.style.width = Math.max(0, G.time / G.max * 100) + '%'; wallBtn(); if (G.time <= 0) afterAction(); }
@@ -230,8 +246,8 @@ addEventListener('appinstalled', () => { ask = null; const b = ui.querySelector(
 if (window.top === window && /^http/.test(location.protocol)) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   /* רשומה אחת בהיסטוריה, כדי שכפתור החזרה יעבור מסך ולא יסגור את המשחק באמצע קרב */
-  let guard = false; const arm = () => { if (!guard && (scr !== 'home' || !modal.hidden)) { guard = true; history.pushState(1, ''); } };
-  document.addEventListener('click', () => setTimeout(arm)); addEventListener('popstate', () => { guard = false; if (goBack()) arm(); });
+  let guard = false; const hold = () => { if (!guard && (scr !== 'home' || !modal.hidden)) { guard = true; history.pushState(1, ''); } };
+  document.addEventListener('click', () => setTimeout(hold)); addEventListener('popstate', () => { guard = false; if (goBack()) hold(); });
   if (matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches) {
     try { if (Math.min(screen.width, screen.height) < 600) screen.orientation.lock('portrait').catch(() => {}); } catch (e) {}
     try { navigator.storage.persist(); } catch (e) {}

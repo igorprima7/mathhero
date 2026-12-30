@@ -134,7 +134,7 @@ function knockStep(dt) {
   if (ko.end && (ko.end += dt) > 1.35) { const f = ko.done; ko = null; f(); }
 }
 W.clearBalls = () => W.balls.slice().forEach(kill);
-W.reset = () => { W.enemies.forEach(e => e.m && scene.remove(e.m)); W.enemies.length = 0; if (W.ok) { W.clearBalls(); wall.visible = false; W.crew(false); hero.position.set(0, 0, 0); glider.visible = false; } W.wallHp = 0; dance = 0; ko = null; down = downTo = 0; if (W.ok) { hero.rotation.x = 0; if (stars) stars.visible = false; } };
+W.reset = () => { W.enemies.forEach(e => e.m && scene.remove(e.m)); W.enemies.length = 0; if (W.ok) { W.clearBalls(); W.chestEnd(); wall.visible = false; W.crew(false); hero.position.set(0, 0, 0); glider.visible = false; } W.wallHp = 0; dance = 0; ko = null; down = downTo = 0; if (W.ok) { hero.rotation.x = 0; if (stars) stars.visible = false; } };
 /* תמונות לחנות: מציירים כל דמות פעם אחת */
 const pics = {};
 W.portrait = id => {
@@ -142,6 +142,31 @@ W.portrait = id => {
   const s = new T.Scene(), c = new T.PerspectiveCamera(30, 1, .1, 20), g = H.make(W.SKINS.find(x => x.id === id)), l = new T.DirectionalLight(0xffffff, 2.4); l.position.set(-3, 5, 6); s.environment = env; const l2 = new T.DirectionalLight(0x9fd8ff, 2); l2.position.set(4, 3, -5); s.add(new T.HemisphereLight(0xffffff, 0xa8a48a, 1.2), l, l2, g);
   const hh = g.scale.y / 1.07; H.rest(g); g.P.gun.visible = false; g.rotation.y = -.35; g.P.armL.rotation.z = -.2 - g.P.wide; g.P.armR.rotation.z = .2 + g.P.wide; c.position.set(0, 1.86 * hh, 2.2 * hh); c.lookAt(0, 1.8 * hh, 0);
   const pr = R.getPixelRatio(); R.setPixelRatio(1); R.setSize(320, 320, false); const a = R.getClearAlpha(); R.setClearColor(0, 0); R.render(s, c); pics[id] = cv.toDataURL('image/png'); R.setClearColor(0, a); R.setPixelRatio(pr); W.resize(size.w, size.h); return pics[id];
+};
+/* ---- תיבת אוצר: נוחתת, רועדת, נפתחת ופולטת מטבעות. שאר העולם קפוא ---- */
+let box0 = null, coins = [];
+function buildChest(gold) {
+  const wood = gold ? 0xffc21a : 0xb0692f, dark = gold ? 0xe89a00 : 0x8a4d20, band = gold ? 0x7a2bf0 : 0xffd02e, w = 1.3, d = .86, h = .6, r = d / 2;
+  const half = (rad, len, c, x = 0) => { const m = new T.Mesh(G(`half${rad},${len}`, () => new T.CylinderGeometry(rad, rad, len, 18, 1, false, 0, Math.PI).rotateZ(Math.PI / 2)), M(c)); m.position.set(x, 0, r); return m; };
+  const g = grp(box3(w, h, d, wood, 0, h / 2), box3(w + .02, .05, d + .02, dark, 0, h * .36), box3(w + .02, .05, d + .02, dark, 0, h * .7), box3(w + .06, .09, d + .06, band, 0, .05), box3(w - .1, .02, d - .1, 0xfff3a0, 0, h + .01, 0, 'glow'));
+  const lid = grp(half(r, w, wood), box3(w + .05, .08, d + .05, band, 0, .03, r));
+  for (const x of [-.46, .46]) { g.add(box3(.13, h + .02, d + .05, band, x, h / 2)); lid.add(half(r + .03, .13, band, x)); }
+  lid.add(box3(.24, .28, .08, band, 0, -.02, d + .03), box3(.07, .12, .04, 0x2b3047, 0, -.03, d + .08)); lid.position.set(0, h, -r); g.add(lid); g.lid = lid;
+  g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  g.beam = new T.Mesh(G('beam', () => new T.CylinderGeometry(1.5, .5, 5, 24, 1, true).translate(0, 2.5, 0)), new T.MeshBasicMaterial({ color: gold ? 0xffe96b : 0xfff6c0, transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false })); g.beam.position.y = h; g.add(g.beam, shadow(.95)); return g;
+}
+W.chest = (gold, opened) => { if (!W.ok) { opened(); return; } W.chestEnd(); W.clearBalls(); const g = buildChest(gold); g.position.set(0, 5, 2.6); scene.add(g); box0 = { g, gold, opened, t: 0, size: gold ? 1.28 : 1 }; g.scale.setScalar(box0.size); };
+W.chestEnd = () => { if (box0) { scene.remove(box0.g); box0.g.beam.material.dispose(); } box0 = null; coins.forEach(c => scene.remove(c.m)); coins = []; };
+W.chestPos = () => { if (!box0) return { x: size.w / 2, y: size.h * .7 }; return proj(0, .8 * box0.size, 2.6); };
+W.chestStep = dt => {
+  if (!box0) return; const b = box0, g = b.g, t0 = b.t, OPEN = b.gold ? 1.7 : 1.25; b.t += dt; time += dt;
+  const c = size.h > size.w ? [0, 2.9, 7.9, 0, 1.75, 2.6, 46] : [0, 2.3, 7, 0, 1.45, 2.6, 46], k = Math.min(1, dt * 6); ['x', 'y', 'z', 'tx', 'ty', 'tz', 'f'].forEach((q, i) => cp[q] += (c[i] - cp[q]) * k);
+  const f = Math.min(1, b.t / .4), land = t0 < .4 && b.t >= .4; g.position.y = b.t < .4 ? 5 * (1 - f * f) : Math.abs(Math.sin((b.t - .4) * 11)) * .28 * Math.max(0, 1 - (b.t - .4) * 3); if (land) { shake = calm ? 0 : .2; W.on.chest && W.on.chest('land'); }
+  const wob = b.t > .6 && b.t < OPEN && !calm ? (b.t - .6) / (OPEN - .6) : 0; g.rotation.z = Math.sin(b.t * 42) * .07 * wob; g.rotation.y = -.2 + Math.sin(b.t * 31) * .05 * wob; const s = b.size * (1 + wob * .08); g.scale.set(s, s, s);
+  if (t0 < OPEN && b.t >= OPEN) { shake = calm ? 0 : b.gold ? .5 : .25; for (let i = 0; i < (b.gold ? 80 : 30); i++) { const m = cyl(.075, .075, .03, 10, i % 5 ? 0xffd02e : 0xfff0a0, 0, .7 * b.size, 2.6); scene.add(m); const a = Math.random() * 6.28, q = .4 + Math.random() * 1.3; coins.push({ m, v: new T.Vector3(Math.cos(a) * q, 3.4 + Math.random() * 3, Math.sin(a) * q * .7), t: Math.random() * .35, r: 4 + Math.random() * 9 }); } W.on.chest && W.on.chest('open'); b.opened(); }
+  if (b.t >= OPEN) { const o = Math.min(1, (b.t - OPEN) / .35), e = 1 + 2.7 * (o - 1) ** 3 + 1.7 * (o - 1) ** 2; g.lid.rotation.x = -1.95 * e; g.beam.material.opacity = (.26 + Math.sin(time * 5) * .06) * o; g.beam.rotation.y = time; }
+  for (let i = coins.length; i--;) { const p = coins[i]; if ((p.t -= dt) > 0) { p.m.visible = false; continue; } p.m.visible = true; p.v.y -= 9 * dt; p.m.position.addScaledVector(p.v, dt); p.m.rotation.x += p.r * dt; p.m.rotation.z += p.r * .6 * dt; if (p.m.position.y < .06) { p.m.position.y = .06; p.v.set(0, 0, 0); p.r = 0; p.m.rotation.set(0, 0, 0); } }
+  shake = Math.max(0, shake - dt); cam.position.set(cp.x + (Math.random() - .5) * shake * .5, cp.y + (Math.random() - .5) * shake * .5, cp.z); cam.fov = cp.f; cam.updateProjectionMatrix(); cam.lookAt(cp.tx, cp.ty, cp.tz); R.render(scene, cam);
 };
 W.hurt = () => { shake = calm ? 0 : .35; };
 
