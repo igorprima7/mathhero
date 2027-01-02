@@ -1,7 +1,7 @@
 (function () {
 const $ = s => document.querySelector(s), ui = $('#ui'), hud = $('#hud'), fx = $('#fx'), modal = $('#modal'), W = window.World, { TOPICS, make } = MathGen;
 const I = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const ICON = { get: I('M10.500 3h3v8h4L12 17l-5.500-6h4zM4 18.500h16V21H4z'), coin: I('M12 2a10 10 0 100 20 10 10 0 000-20zm0 4l1.8 3.9 4.2.5-3.1 2.9.8 4.2-3.7-2.1-3.7 2.1.8-4.2L6 10.4l4.2-.5z'), on: I('M3 9v6h4l5 5V4L7 9zm12.500 3a4 4 0 00-2-3.500v7a4 4 0 002-3.500zM13.500 3.500v2a7 7 0 010 13v2a9 9 0 000-17z'), off: I('M3 9v6h4l5 5V4L7 9zm18.500 1L20 8.500 18 10.600 16 8.500 14.500 10l2.100 2-2.100 2 1.500 1.500 2-2.100 2 2.100 1.500-1.500-2.100-2z'), back: I('M9 5l7 7-7 7-2-2 5-5-5-5z'), pause: I('M6 4h4v16H6zm8 0h4v16h-4z'), bot: I('M11 2h2v3h5v9H6V5h5zM8 8v3h3V8zm5 0v3h3V8zM4 16h16v5H4z'), shop: I('M6 7a6 6 0 0112 0h3l-1 14H4L3 7zm3 0h6a3 3 0 00-6 0z'), list: I('M3 5h3v3H3zm5 0h13v3H8zM3 10.500h3v3H3zm5 0h13v3H8zM3 16h3v3H3zm5 0h13v3H8z'), dance: I('M14 1.500a2.500 2.500 0 110 5 2.500 2.500 0 010-5zM4 4l5 4h6l5-4 1.500 2-5.500 5v4l3 7h-3l-3.500-6L9 22H6l3-8v-3L2.500 6z') };
+const ICON = { get: I('M10.500 3h3v8h4L12 17l-5.500-6h4zM4 18.500h16V21H4z'), coin: I('M12 2a10 10 0 100 20 10 10 0 000-20zm0 4l1.8 3.9 4.2.5-3.1 2.9.8 4.2-3.7-2.1-3.7 2.1.8-4.2L6 10.4l4.2-.5z'), on: I('M3 9v6h4l5 5V4L7 9zm12.500 3a4 4 0 00-2-3.500v7a4 4 0 002-3.500zM13.500 3.500v2a7 7 0 010 13v2a9 9 0 000-17z'), off: I('M3 9v6h4l5 5V4L7 9zm18.500 1L20 8.500 18 10.600 16 8.500 14.500 10l2.100 2-2.100 2 1.500 1.500 2-2.100 2 2.100 1.500-1.500-2.100-2z'), back: I('M9 5l7 7-7 7-2-2 5-5-5-5z'), pause: I('M6 4h4v16H6zm8 0h4v16h-4z'), bot: I('M11 2h2v3h5v9H6V5h5zM8 8v3h3V8zm5 0v3h3V8zM4 16h16v5H4z'), shop: I('M6 7a6 6 0 0112 0h3l-1 14H4L3 7zm3 0h6a3 3 0 00-6 0z'), flag: I('M5 2h2v1h12l-3 5 3 5H7v9H5z'), list: I('M3 5h3v3H3zm5 0h13v3H8zM3 10.500h3v3H3zm5 0h13v3H8zM3 16h3v3H3zm5 0h13v3H8z'), dance: I('M14 1.500a2.500 2.500 0 110 5 2.500 2.500 0 010-5zM4 4l5 4h6l5-4 1.500 2-5.500 5v4l3 7h-3l-3.500-6L9 22H6l3-8v-3L2.500 6z') };
 
 /* ---- שמירה ---- */
 const KEY = 'shever-royale-1', today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
@@ -60,7 +60,7 @@ const PLACE = i => i === 6 ? { place: 'כל האי', name: 'ערבוב של כל
 function home() {
   scr = 'home'; G = null; hud.hidden = true; document.body.className = ''; closeModal(); W.reset(); W.storm(0); W.theme(S.loc); W.skin(S.skin); W.weaponColor && W.weaponColor(0xff7a1a); W.setMode('lobby'); W.crew(true);
   const l = level(), p = PLACE(S.loc), ready = quests().filter(q => q.s.v >= q.n && !q.s.got).length;
-  ui.innerHTML = `<div class="top"><div class="lvl"><b>${l.l}</b><div>${RANK(l.l)}<div class="bar"><i style="width:${l.x / l.n * 100}%"></i></div></div></div><div class="coin">${ICON.coin}${S.coins}</div>${btn('install', ICON.get + 'התקנה', 'ic ins', ask ? '' : 'hidden')}${btn('sound', S.sound ? ICON.on : ICON.off, 'ic', `aria-label="צלילים" aria-pressed="${S.sound}"`)}</div>
+  ui.innerHTML = `<div class="top"><div class="lvl"><b>${l.l}</b><div>${RANK(l.l)}<div class="bar"><i style="width:${l.x / l.n * 100}%"></i></div></div></div><div class="coin">${ICON.coin}${S.coins}</div>${btn('install', ICON.get + 'התקנה', 'ic ins', ask ? '' : 'hidden')}${reports().length ? btn('reports', ICON.flag, 'ic', `aria-label="דיווחי טעויות: ${reports().length}"`) : ''}${btn('sound', S.sound ? ICON.on : ICON.off, 'ic', `aria-label="צלילים" aria-pressed="${S.sound}"`)}</div>
 <h1 class="logo" dir="ltr">MathHero</h1>
 <div class="dock"><div class="three">${btn('shop', ICON.shop + 'דמויות')}${btn('dances', ICON.dance + 'ריקודים')}${btn('quests', ICON.list + 'משימות' + (ready ? `<em>${ready}</em>` : ''))}</div>
 ${btn('map', `<span>נוחתים ב־<b>${p.place}</b>${p.name}</span><u>החלפה</u>`, 'where')}${btn('play', 'לקרב!', 'go')}</div>`; layout();
@@ -114,9 +114,10 @@ function nextQ() {
 }
 const fields = h => h.replace(/\{\{(\w+)\}\}/g, (_, id) => `<span class="f" role="button" tabindex="0" data-a="f" data-id="${id}"></span>`);
 function panel(first) {
-  const q = G.q; ui.innerHTML = `<section class="panel ${first ? 'in' : ''}"><div class="fit"><div class="l"><div class="qt"><h2>${q.title}</h2>${G.combo > 1 ? `<span class="combo">רצף ${G.combo}</span>` : ''}</div>${q.note ? `<p class="note">${q.note}</p>` : ''}<div class="qb">${fields(q.body)}</div><div id="msg"></div></div>
+  const q = G.q; ui.innerHTML = `<section class="panel ${first ? 'in' : ''}"><div class="fit"><div class="l"><div class="qt"><h2>${q.title}</h2>${G.combo > 1 ? `<span class="combo">רצף ${G.combo}</span>` : ''}${REP}</div>${q.note ? `<p class="note">${q.note}</p>` : ''}<div class="qb">${fields(q.body)}</div><div id="msg"></div></div>
 <div class="r"><div class="pad">${['1', '2', '3', 'del', '4', '5', '6', '.', '7', '8', '9', '0'].map(k => btn('k', k === 'del' ? '⌫' : k, k === 'del' ? 'del' : '', `data-k="${k}" ${k === 'del' ? 'aria-label="מחיקה"' : ''}`)).join('')}</div><div class="act">${btn('check', 'בדיקה', 'go sm')}${q.fields.length > 1 ? btn('next', 'משבצת<br>הבאה', 'mini') : ''}${btn('hint', 'רמז<small>פחות יריה</small>', 'mini')}</div></div></div></section>`; paint(); layout();
 }
+const REP = btn('report', ICON.flag + 'דווח טעות', 'rep');
 const label = id => { const t = G.q.t, k = id[0]; return t === 4 ? { a: 'מונה', b: 'מכנה', c: 'מחיר', v: 'הנחה בשקלים', e: 'מחיר מקורי', g: 'הנחה', h: 'מחיר חדש' }[k] : t === 5 ? 'תשובה' : k === 'p' && t === 3 ? 'אחוזים' : { w: 'שלמים', n: 'מונה', p: 'מונה', d: 'מכנה', q: 'מכנה', x: 'שבר עשרוני' }[k]; };
 function paint() {
   ui.querySelectorAll('.f').forEach(e => { const id = e.dataset.id; e.textContent = G.v[id] || ''; e.className = 'f' + (id === G.act ? ' on' : '') + (G.bad.includes(id) ? ' bad' : ''); e.setAttribute('aria-label', `${label(id)}: ${G.v[id] || 'ריק'}${G.bad.includes(id) ? ', לתקן' : ''}`); });
@@ -154,7 +155,7 @@ function solution() {
 }
 function explain() {
   const q = G.q; G.phase = 'sol'; document.body.className = 'quiz';
-  ui.innerHTML = `<section class="panel in sol"><div class="fit"><div class="l">${q.rows ? '<h2>התשובות הנכונות</h2>' : `<h2>התשובה הנכונה</h2><div class="ans">${q.body.replace(/\{\{(\w+)\}\}/g, (_, id) => q.ans[id] === '' ? '' : `<span class="f good">${q.ans[id]}</span>`).replace('<span class="fr"></span>', '')}</div>`}<p class="hint">${q.idea || q.hint}</p></div><div class="r">${q.rows ? '' : '<h2>איך פותרים?</h2>'}<ol>${q.steps.map(x => `<li>${x}</li>`).join('')}</ol></div></div>${btn('after', G.hp ? 'הבנתי, קמים וממשיכים' : 'הבנתי, לסיום הקרב', 'go sm')}</section>`; layout();
+  ui.innerHTML = `<section class="panel in sol"><div class="fit"><div class="l"><div class="qt"><h2>${q.rows ? 'התשובות הנכונות' : 'התשובה הנכונה'}</h2>${REP}</div>${q.rows ? '' : `<div class="ans">${q.body.replace(/\{\{(\w+)\}\}/g, (_, id) => q.ans[id] === '' ? '' : `<span class="f good">${q.ans[id]}</span>`).replace('<span class="fr"></span>', '')}</div>`}<p class="hint">${q.idea || q.hint}</p></div><div class="r">${q.rows ? '' : '<h2>איך פותרים?</h2>'}<ol>${q.steps.map(x => `<li>${x}</li>`).join('')}</ol></div></div>${btn('after', G.hp ? 'הבנתי, קמים וממשיכים' : 'הבנתי, לסיום הקרב', 'go sm')}</section>`; layout();
 }
 function action(ammo) {
   G.phase = 'action'; G.ammo = ammo; G.time = G.max = 9 + ammo * .8; document.body.className = ''; W.setMode('action'); fill();
@@ -196,6 +197,45 @@ function end(win) {
   ui.innerHTML = `<div class="end ${win ? 'win' : ''}"><h1>${win ? 'אלופי<br>האי!' : 'מקום ' + place}</h1><p>${l1 > l0 ? `עליתם לרמה ${l1}! עוד 100 מטבעות` : win ? 'כל הרובוטים הופלו' : G.left === 1 ? 'נשאר רק הרובוט הראשי!' : G.left < 9 ? `נשארו רק ${G.left} רובוטים!` : 'עכשיו כבר מכירים את הדרך. עוד ניסיון?'}</p></div><div class="dock"><div class="sum"><span><b>${G.ok}</b>תשובות נכונות</span><span><b>${G.best}</b>הרצף הכי ארוך</span><span><b>${G.crit}</b>פגיעות בול</span><span><b>+${G.coins}</b>מטבעות</span></div>${tired ? '<p class="where"><span><b>שיחקתם חצי שעה</b>זה זמן טוב לשתות מים ולנוח קצת.</span></p>' : ''}<div class="two">${btn('play', 'עוד קרב!', 'go')}${btn('home', 'ללובי', 'go blue')}</div></div>`; layout();
 }
 function pause() { if (!G || G.phase === 'end' || !modal.hidden) return; G.paused = true; openModal(`<h2>הפסקה</h2>${btn('resume', 'ממשיכים', 'go')}${btn('sound2', S.sound ? 'כיבוי צלילים' : 'הפעלת צלילים', 'go sm blue')}${btn('quit', 'יציאה מהקרב', 'go sm blue')}`); }
+/* ---- דיווח על טעות: המשחק מחשב את התרגיל מחדש ושומר את הדיווח במכשיר בלבד ---- */
+const RKEY = 'mathhero-reports', WHY = { mine: 'התשובה שלי נכונה', game: 'התשובה במשחק לא נכונה', text: 'התרגיל לא ברור' };
+function reports() { try { const a = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(a) ? a.filter(r => r && typeof r.q === 'string' && typeof r.a === 'string').slice(0, 30) : []; } catch (e) { return []; } }
+const keep = a => { try { localStorage.setItem(RKEY, JSON.stringify(a.slice(0, 30))); return true; } catch (e) { return false; } };
+/* תרגיל כטקסט רגיל: 2 3/4, ושורה לכל שורת טבלה */
+function asText(h) {
+  const d = document.createElement('div'); d.innerHTML = h;
+  d.querySelectorAll('.fr').forEach(e => { const c = [...e.children].map(x => x.textContent || '?'); e.textContent = ' ' + c.map(x => /^[\d.?]+$/.test(x) ? x : `(${x})`).join('/') + ' '; });
+  d.querySelectorAll('.eq i').forEach(e => { e.textContent = ` ${e.textContent} `; }); d.querySelectorAll('td,th').forEach(e => { if (e.nextElementSibling) e.append(' | '); }); d.querySelectorAll('tr,p,.ln').forEach(e => e.append('\n')); d.querySelectorAll('.ln>span').forEach(e => e.append(' '));
+  d.querySelectorAll('.eq').forEach(e => { e.prepend('\u2066'); e.append('\u2069'); });
+  return d.textContent.replace(/[ \u00a0]+/g, ' ').replace(/\u2066 /g, '\u2066').replace(/ \u2069/g, '\u2069').replace(/ ?\n ?/g, '\n').trim();
+}
+const put = (q, v) => q.body.replace(/\{\{(\w+)\}\}/g, (_, id) => `<span>${v[id] || '?'}</span>`);
+function report() {
+  if (!G || !['quiz', 'sol'].includes(G.phase) || !modal.hidden) return; const sol = G.phase === 'sol';
+  openModal(`<h2>מצאתם טעות?</h2><p>הקרב קפוא בינתיים. מה לא בסדר בתרגיל?</p>${Object.keys(WHY).filter(k => sol || k !== 'mine' || G.tries).map(k => btn('why', WHY[k], 'go sm blue', `data-k="${k}"`)).join('')}${btn('close', 'ביטול', 'go sm')}`);
+}
+function sendReport(k) {
+  if (!G || !['quiz', 'sol'].includes(G.phase) || !WHY[k]) return; const q = G.q, c = MathGen.verify(q), good = c.ok && c.n > 0;
+  const r = { t: q.t, d: today(), k, title: q.title, q: asText(put(q, {})), v: Object.values(G.v).some(Boolean) ? asText(put(q, G.v)) : '', a: asText(MathGen.filled(q)), s: q.steps.map(asText), ok: c.n ? c.ok : null };
+  keep([r, ...reports().filter(x => x.q !== r.q)]); const sol = G.phase === 'sol', list = a => `<ol>${a.map(x => `<li>${x}</li>`).join('')}</ol>`;
+  if (!good) openModal(`<h2>תודה על הדיווח!</h2><p>אתקן את זה מיד. אפשר להמשיך. בהצלחה!</p>${btn('skipQ', 'ממשיכים', 'go')}`);
+  else {
+    const e = MathGen.lesson(q);
+    /* הסבר פשוט: תרגיל דומה עם מספרים אחרים, וחוזרים לנסות. הסבר מלא חושף את התשובה, ולכן ממשיכים ממנו לתרגיל חדש */
+    if (k === 'text') openModal(`<h2>בואו נפשט את זה</h2><div class="two2"><p>${e.easy}</p><div class="exm"><b>לדוגמה</b><p>${e.ex}</p>${list(e.s)}</div></div>${btn('close', sol ? 'חזרה להסבר' : 'הבנתי, חוזרים לתרגיל', 'go sm')}`);
+    else openModal(`<h2>בדקנו, והתרגיל נכון</h2><div class="two2"><div><p>${e.why}</p>${q.rows || q.t === 5 ? '' : `<div class="ans">${MathGen.filled(q)}</div>`}</div><div class="exm"><b>כך פותרים</b>${list(q.steps)}</div></div>${btn('onward', sol ? (G.hp ? 'קמים וממשיכים' : 'לסיום הקרב') : 'הבנתי, לתרגיל חדש', 'go sm')}`);
+    modal.className = 'lesson'; fit();
+  }
+}
+let at = 0;
+const prompt = r => `בדוק תרגיל במתמטיקה לכיתה ו׳. פתור אותו בעצמך לפני שאתה מסתכל על תשובת המשחק, ואז השווה.\n\nנושא: ${TOPICS[r.t] ? TOPICS[r.t].name : ''}\nהוראה: ${r.title}\nהתרגיל (? = משבצת להשלמה):\n${r.q}\n\nתשובת המשחק:\n${r.a}\n\nההסבר במשחק:\n${(r.s || []).join('\n')}\n${r.v ? `\nמה שהילד כתב:\n${r.v}\n` : ''}\nסיבת הדיווח: ${WHY[r.k] || ''}\n\nענה בקצרה בעברית:\n1. האם תשובת המשחק נכונה?\n2. האם הניסוח ברור לילד בכיתה ו׳?\n3. אם יש טעות, מה התיקון?${r.v ? '\n4. האם מה שהילד כתב נכון?' : ''}`.replace(/[\u2066\u2069]/g, '');
+const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+function reportsPage() {
+  const all = reports(); if (!all.length) return home(); at = Math.max(0, Math.min(at, all.length - 1)); const r = all[at]; scr = 'reports';
+  const row = (n, x) => x ? `<p><b>${n}</b><span class="tx">${esc(x)}</span></p>` : '';
+  ui.innerHTML = `<div class="page rp" style="background:var(--navy)">${hd('דיווחי טעויות')}<div class="fit"><div class="q one"><p class="cnt">דיווח ${at + 1} מתוך ${all.length}</p>${row('הסיבה', WHY[r.k])}${row(r.title, r.q)}${row('מה נכתב', r.v)}${row('תשובת המשחק', r.a)}${row('בדיקת המשחק', r.ok === false ? 'נמצאה טעות' : r.ok ? 'החישוב נכון' : 'לא נבדק')}</div><div class="do">${all.length > 1 ? `<div class="three two">${btn('rep1', 'הקודם', '', at ? '' : 'disabled')}${btn('rep2', 'הבא', '', at < all.length - 1 ? '' : 'disabled')}</div>` : ''}<p>למבוגרים: הכפתור מעתיק את התרגיל ופותח את Gemini. שם מדביקים ושולחים.</p>${btn('gem', 'העתקה ופתיחת Gemini', 'go sm')}${btn('repDel', 'טופל, אפשר למחוק', 'go sm blue')}</div></div></div>`; layout();
+}
+function copy(t) { const e = document.createElement('textarea'); e.value = t; e.style.cssText = 'position:fixed;opacity:0'; document.body.append(e); e.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} e.remove(); if (!ok && navigator.clipboard) { navigator.clipboard.writeText(t).catch(() => say('ההעתקה לא הצליחה במכשיר הזה')); ok = true; } return ok; }
 const resume = () => { G.paused = false; closeModal(); };
 
 /* ---- פעולות ---- */
@@ -212,6 +252,9 @@ const A = {
   loot: d => { if (!lootReady()) return; const i = +d.i; if (i === 0) G.sh = Math.min(100, G.sh + 50); if (i === 1) G.walls = 3; if (i === 2) arm(); if (i === 3) G.coins += 60; chestDone(); },
   takeAll: () => { if (!lootReady()) return; S.big -= BIG; G.sh = 100; G.walls = 3; G.sup = true; G.coins += 100; if (GUNS[G.gun + 1]) arm(); else G.coins += 60; save(); chestDone(); },
   dance: d => { const x = W.DANCES.find(q => q.id === d.id); if (S.dances.includes(x.id)) { S.dance = x.id; save(); return dances(); } if (peek !== x.id) return dances(x.id); if (S.coins < x.price) return say(`חסרים עוד ${x.price - S.coins} מטבעות`); S.coins -= x.price; S.dances.push(x.id); S.dance = x.id; save(); SFX.win(); say(`ריקוד חדש: ${x.name}!`); dances(); },
+  report, onward: () => { const sol = G.phase === 'sol'; closeModal(); sol && !G.hp ? end(false) : nextQ(); }, why: d => sendReport(d.k), skipQ: () => { const back = G.phase === 'sol'; closeModal(); if (back) { G.hp = Math.min(100, G.hp + 20); hudDraw(); } nextQ(); },
+  reports: () => { at = 0; reportsPage(); }, rep1: () => { at--; reportsPage(); }, rep2: () => { at++; reportsPage(); }, repDel: () => { const a = reports(); a.splice(at, 1); keep(a); reportsPage(); },
+  gem: () => { const r = reports()[at]; if (!r) return; say(copy(prompt(r)) ? 'התרגיל הועתק. הדביקו אותו ב־Gemini' : 'ההעתקה לא הצליחה במכשיר הזה'); window.open('https://gemini.google.com/app', '_blank', 'noopener'); },
   close: closeModal, install: () => { if (ask) { ask.prompt(); ask = null; ui.querySelector('.ins').hidden = true; } }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; wake(); if (b.dataset.a !== 'k') SFX.key(); A[b.dataset.a](b.dataset); });
@@ -225,7 +268,7 @@ document.addEventListener('keydown', e => {
   if (/^[0-9.]$/.test(e.key)) key(e.key); else if (e.key === ',') key('.'); else if (e.key === 'Backspace') { e.preventDefault(); key('del'); } else if (e.key === 'Enter' && !e.repeat && (!b || b.closest('.pad'))) { e.preventDefault(); check(); }
 });
 /* חזרה למסך הקודם. מחזיר false כשכבר נמצאים בלובי ואפשר לצאת */
-const goBack = window.goBack = () => { if (!modal.hidden) { if (G && G.paused) resume(); else if (!G) closeModal(); return true; } if (scr === 'battle') { G.phase === 'end' ? home() : pause(); return true; } if (scr !== 'home') { home(); return true; } return false; };
+const goBack = window.goBack = () => { if (!modal.hidden) { if (G && G.paused) resume(); else if (!G || ['quiz', 'sol'].includes(G.phase)) { const b = modal.querySelector('[data-a=onward],[data-a=skipQ]'); b ? b.click() : closeModal(); } return true; } if (scr === 'battle') { G.phase === 'end' ? home() : pause(); return true; } if (scr !== 'home') { home(); return true; } return false; };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (AC) AC.suspend(); if (G && !['sol', 'end', 'chest', 'how'].includes(G.phase)) pause(); } else if (AC) AC.resume(); });
 
 let last = performance.now();
@@ -235,7 +278,7 @@ function tick(now) {
   if (G) G.jobs.slice().forEach(j => { if ((j.t -= dt) <= 0) { G && G.jobs.splice(G.jobs.indexOf(j), 1); j.f(); } });
   if (G && G.phase === 'action') { if (W.enemies.length || !G.ammo) G.time -= dt; const t = $('#tm'); if (t) t.style.width = Math.max(0, G.time / G.max * 100) + '%'; wallBtn(); if (G.time <= 0) afterAction(); }
 }
-if (new URLSearchParams(location.search).has('test')) window.__t = { get G() { return G; }, get S() { return S; }, W, start, nextQ, action, chest, end, home, solution, explain, panel, make, setQ(t, L) { nextQ(); G.q = make(t, L); G.act = G.q.fields[0].id; panel(true); } };
+if (new URLSearchParams(location.search).has('test')) window.__t = { get G() { return G; }, get S() { return S; }, W, start, nextQ, action, chest, end, home, solution, explain, panel, make, prompt, reports, setQ(t, L) { nextQ(); G.q = make(t, L); G.act = G.q.fields[0].id; panel(true); } };
 W.init($('#cv')); home(); requestAnimationFrame(tick);
 /* בונים את מאגר השאלות ברקע, נושא אחד בכל פעם */
 (function prep(i) { if (i < 6) setTimeout(() => { MathGen.bank(i); prep(i + 1); }, 400); })(0);

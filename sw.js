@@ -1,5 +1,5 @@
 /* שומר את כל קובצי המשחק במכשיר, כדי שיעבוד בלי רשת. pack.sh מעדכן את הגרסה לפי תוכן הקבצים */
-const V = 'mathhero-9e28570426';
+const V = 'mathhero-f91122883e';
 const FILES = ['./', 'fonts.css', 'style.css', 'three.min.js', 'math.js', 'hero.js', 'world.js', 'game.js', 'manifest.json', 'icons/192.png', 'icons/512.png',
   'fonts/rubik-500-he.woff2', 'fonts/rubik-500-la.woff2', 'fonts/rubik-700-he.woff2', 'fonts/rubik-700-la.woff2', 'fonts/rubik-900-la.woff2', 'fonts/karantina-700-he.woff2', 'fonts/karantina-700-la.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'no-cache' }))))));
